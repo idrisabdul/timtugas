@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Dasbor — TimTugas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Halo, {{ user.name }}</h4>
+    <p class="text-muted small mb-0">
+      {% if group %}
+        Kelompok: <strong>{{ group.name }}</strong> | Kode Undangan: <span class="badge bg-secondary">{{ group.invite_code }}</span>
+      {% else %}
+        Anda belum tergabung dalam kelompok.
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+{% if not group %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h5>Buat Kelompok Baru</h5>
+        <form method="post" action="{{ url_for('create_group') }}">
+          <div class="mb-3">
+            <label class="form-label">Nama Kelompok</label>
+            <input type="text" name="name" class="form-control" required placeholder="Contoh: Kelompok Idris IF702">
+          </div>
+          <button type="submit" class="btn btn-primary">Buat Kelompok</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h5>Gabung Kelompok dengan Kode</h5>
+        <form method="post" action="{{ url_for('join_group') }}">
+          <div class="mb-3">
+            <label class="form-label">Kode Undangan</label>
+            <input type="text" name="invite_code" class="form-control text-uppercase" required placeholder="Contoh: A1B2C3">
+          </div>
+          <button type="submit" class="btn btn-outline-primary">Gabung Kelompok</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="card shadow-sm border-0 text-center p-3">
+      <div class="text-muted small">Total Tugas</div>
+      <div class="fs-3 fw-bold">{{ total }}</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card shadow-sm border-0 text-center p-3">
+      <div class="text-muted small">Selesai</div>
+      <div class="fs-3 fw-bold text-success">{{ done }}</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card shadow-sm border-0 text-center p-3">
+      <div class="text-muted small">Proses</div>
+      <div class="fs-3 fw-bold text-warning">{{ in_progress }}</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card shadow-sm border-0 text-center p-3">
+      <div class="text-muted small">Progres Kelompok</div>
+      <div class="fs-3 fw-bold text-primary">{{ progress }}%</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <h6 class="fw-bold mb-3">Grafik Status Tugas</h6>
+        <canvas id="statusChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0">Progres per Anggota</h6>
+          <a href="{{ url_for('tasks_view') }}" class="btn btn-sm btn-primary">Kelola Tugas</a>
+        </div>
+        {% if member_stats %}
+          {% for member, st in member_stats.items() %}
+            {% set pct = ((st.done / st.total) * 100) | round | int if st.total else 0 %}
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small">
+                <span>{{ member }}</span>
+                <span>{{ st.done }}/{{ st.total }} ({{ pct }}%)</span>
+              </div>
+              <div class="progress" style="height: 10px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: {{ pct }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">Belum ada tugas. Tambahkan tugas melalui menu Daftar Tugas.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if group %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('statusChart');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Belum', 'Proses', 'Selesai'],
+      datasets: [{
+        data: [{{ todo }}, {{ in_progress }}, {{ done }}],
+        backgroundColor: ['#adb5bd', '#ffc107', '#198754']
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

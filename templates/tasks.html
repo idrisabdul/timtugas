@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Daftar Tugas — TimTugas{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="mb-3">Tambah Tugas Baru</h5>
+        <form method="post">
+          <div class="mb-2">
+            <label class="form-label small">Judul Tugas</label>
+            <input type="text" name="title" class="form-control form-control-sm" required placeholder="Contoh: Buat ERD">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Penanggung Jawab</label>
+            <input type="text" name="assignee_name" class="form-control form-control-sm" required placeholder="Nama anggota">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Tenggat</label>
+            <input type="date" name="due_date" class="form-control form-control-sm" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Status Awal</label>
+            <select name="status" class="form-select form-select-sm">
+              <option value="Belum">Belum</option>
+              <option value="Proses">Proses</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Simpan Tugas</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="mb-3">Daftar Tugas — {{ group.name }}</h5>
+        {% if tasks %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small">
+            <thead class="table-light">
+              <tr>
+                <th>Tugas</th>
+                <th>PIC</th>
+                <th>Tenggat</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in tasks %}
+              <tr>
+                <td>{{ t.title }}</td>
+                <td>{{ t.assignee_name }}</td>
+                <td>{{ t.due_date.strftime('%Y-%m-%d') }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('update_task_status', task_id=t.id) }}" class="d-flex gap-1">
+                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                      <option value="Belum" {% if t.status == 'Belum' %}selected{% endif %}>Belum</option>
+                      <option value="Proses" {% if t.status == 'Proses' %}selected{% endif %}>Proses</option>
+                      <option value="Selesai" {% if t.status == 'Selesai' %}selected{% endif %}>Selesai</option>
+                    </select>
+                  </form>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('delete_task', task_id=t.id) }}" onsubmit="return confirm('Hapus tugas ini?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted small mb-0">Belum ada tugas di kelompok ini.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

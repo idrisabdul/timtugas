@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Registrasi' if mode == 'register' else 'Masuk' }} — TimTugas{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h3 class="mb-1 fw-bold text-primary">TimTugas</h3>
+        <p class="text-muted small mb-4">Tugas kelompok jadi terpantau</p>
+
+        <form method="post">
+          {% if mode == 'register' %}
+          <div class="mb-3">
+            <label class="form-label">Nama Lengkap</label>
+            <input type="text" name="name" class="form-control" required placeholder="Contoh: Idris Abdul Azis">
+          </div>
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" required placeholder="nama@email.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Kata Sandi</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            {{ 'Daftar' if mode == 'register' else 'Masuk' }}
+          </button>
+        </form>
+
+        <div class="text-center mt-3 small">
+          {% if mode == 'register' %}
+            Sudah punya akun? <a href="{{ url_for('login') }}">Masuk di sini</a>
+          {% else %}
+            Belum punya akun? <a href="{{ url_for('register') }}">Daftar sekarang</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
